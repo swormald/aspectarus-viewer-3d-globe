@@ -5,6 +5,6 @@
   "entrypoints": {},
   "name": "Globe viewer",
   "accepts": [
-    "aspectaris.geo-sites.v1"
+    "aspectarus.geo-sites.v1"
   ]
 }

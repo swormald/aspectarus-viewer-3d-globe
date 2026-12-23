@@ -1,6 +1,6 @@
 # Globe Viewer
 
-[Aspectaris repo structure](https://github.com/swormald/aspectaris/blob/main/docs/repo-types.md#3d-viewer)
+[Aspectarus repo structure](https://github.com/swormald/aspectarus/blob/main/docs/repo-types.md#3d-viewer)
 
 Run `npm ci` and `npm run dev` for the standalone demo, or publish the `dist/` folder after `npm run build`.
 
