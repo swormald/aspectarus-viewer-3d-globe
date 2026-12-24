@@ -2,6 +2,13 @@ import { BufferAttribute, BufferGeometry, Group, LineBasicMaterial, LineDashedMa
 import BoundaryWorker from './boundary-worker.js?worker&inline';
 import { buildBoundaryBatches } from './surface-geometry.js';
 
+const steps = (from, to, step) => Array.from({ length: (to - from) / step + 1 }, (_, index) => from + index * step);
+// A line every 10 degrees.
+const gridLines = [
+  ...steps(-180, 170, 10).map(lng => steps(-80, 80, 40).map(lat => [lng, lat])),
+  ...steps(-80, 80, 10).map(lat => steps(-180, 180, 90).map(lng => [lng, lat])),
+];
+
 function geometryFor({ positions, distances }) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(positions, 3));
@@ -9,10 +16,12 @@ function geometryFor({ positions, distances }) {
   return geometry;
 }
 
-export function createBoundaryLayers(globe, countryLines, colors, regionsUrl, showStatus) {
+export function createBoundaryLayers(globe, outlines, colors, regionsUrl, showStatus) {
   const radius = globe.getGlobeRadius();
-  const countries = new LineSegments(geometryFor(buildBoundaryBatches(countryLines, radius)[0]), new LineBasicMaterial({
-    color: colors.country,
+  // The grid lies between the sea and the land.
+  const grid = new LineSegments(geometryFor(buildBoundaryBatches(gridLines, radius * 0.9998)[0]), new LineBasicMaterial({ color: colors.grid }));
+  const countries = new LineSegments(geometryFor(buildBoundaryBatches(outlines, radius)[0]), new LineBasicMaterial({
+    color: colors.line,
     opacity: 0.96,
     transparent: true,
     depthWrite: false,
@@ -27,7 +36,7 @@ export function createBoundaryLayers(globe, countryLines, colors, regionsUrl, sh
     depthWrite: false,
   });
   regions.visible = false;
-  globe.scene().add(countries, regions);
+  globe.scene().add(grid, countries, regions);
   let requested = false;
   let ready = false;
   let showing = false;

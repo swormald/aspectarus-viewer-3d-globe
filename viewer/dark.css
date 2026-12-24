@@ -1,9 +1,10 @@
-/* Light land on a dark sea */
+/* White land on a dark sea */
 .globe-viewer {
   --ocean: #3D523D;
-  --land: #E3C090;
-  --country-line: #6D3E0C;
-  --region-line: #A0703A;
-  --road: #453724;
-  --label: #453724;
+  --land: #FFFFFF;
+  --line: #212E21;
+  --grid: #5E735E;
+  --region-line: #597659;
+  --road: #3D523D;
+  --label: #212E21;
 }

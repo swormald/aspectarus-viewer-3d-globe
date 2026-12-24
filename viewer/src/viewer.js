@@ -15,6 +15,7 @@ const maximumWheelDelta = 240;
 const siteFocusAltitude = 0.008;
 const flightDuration = 650;
 const autoRotationSpeed = -0.55;
+const marks = ['World', 'Continent', 'Country', 'Region', 'City']; // the zoom, from one end to the other
 
 // How far a view is zoomed in: 0 is all the way out and 1 all the way in. Each step looks equally large.
 const zoomRange = Math.log(maximumAltitude / minimumAltitude);
@@ -100,7 +101,7 @@ function createGlobe(root, { data, selected, view: startView, onSelect, onView, 
 
   function reportView() {
     const { lat, lng, altitude } = globe.pointOfView();
-    onView?.({ zoom: zoomOf(altitude), lat, lng, rotating: globe.controls().autoRotate });
+    onView?.({ zoom: zoomOf(altitude), marks, lat, lng, rotating: globe.controls().autoRotate });
   }
 
   function clearOrbitMomentum() {
@@ -179,7 +180,7 @@ function createGlobe(root, { data, selected, view: startView, onSelect, onView, 
   });
 
   const land = feature(countries, countries.objects.land).features;
-  const countryLines = mesh(countries, countries.objects.countries, (left, right) => left !== right).coordinates;
+  const outlines = mesh(countries, countries.objects.countries).coordinates;
 
   const globe = new Globe(container, {
     animateIn: false,
@@ -215,7 +216,7 @@ function createGlobe(root, { data, selected, view: startView, onSelect, onView, 
     });
 
   addLandLayer(globe, land, color('land'));
-  const updateBoundaries = createBoundaryLayers(globe, countryLines, { country: color('country-line'), region: color('region-line') }, regionsUrl, showStatus);
+  const updateBoundaries = createBoundaryLayers(globe, outlines, { line: color('line'), grid: color('grid'), region: color('region-line') }, regionsUrl, showStatus);
   const updateRoads = createRoadOverlay(globe, color('road'), (visible, visiblePlaces) => {
     roadCredits.hidden = !visible;
     places = visiblePlaces;

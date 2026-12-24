@@ -1,19 +1,10 @@
 .globe-viewer {
-  --ink: #453724;
-  --paper: #F6F5F0;
-  --forest: #3D523D;
-  --rule: #597659;
-  --marker: #FA9631;
-  --focus: #6D3E0C;
-  color-scheme: light;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   width: 100%;
   height: 100%;
-  background: #FFF;
-  color: var(--ink);
-  font: 0.875rem/1.5 'Archivo Variable', system-ui, sans-serif;
+  background: var(--canvas);
 }
 
 .globe-viewer [hidden] { display: none; }
@@ -26,16 +17,19 @@
 
 .stage, .globe { position: absolute; inset: 0; isolation: isolate; }
 
-/* Halo around the globe */
+/* The outline of the globe */
 .stage[data-ready]::before {
-  --globe-radius: calc(var(--globe-diameter) / 2);
-  content: '';
   position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at center,
-    rgb(89 118 89 / 0.28) var(--globe-radius),
-    rgb(89 118 89 / 0.12) calc(var(--globe-radius) + 1.5rem),
-    transparent calc(var(--globe-radius) + 4.5rem));
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--globe-diameter) + 1px);
+  height: calc(var(--globe-diameter) + 1px);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  translate: -50% -50%;
+  content: '';
+  pointer-events: none;
 }
 
 .stage:not([data-ready]) .globe { visibility: hidden; }
@@ -55,7 +49,7 @@
 .loader span {
   width: 0.42rem;
   height: 0.42rem;
-  background: var(--forest);
+  background: var(--ink);
   border-radius: 50%;
   animation: loader-hop 0.85s ease-in-out infinite alternate;
 }
@@ -89,14 +83,14 @@
   box-sizing: border-box;
   width: 0.625rem;
   height: 0.625rem;
-  border: 2px solid var(--focus);
+  border: 1.5px solid var(--ink);
   border-radius: 50%;
-  background: var(--marker);
+  background: #FFF;
 }
 
-.site-marker:hover::before { box-shadow: 0 0 0 2px var(--paper); }
+.site-marker:hover::before { box-shadow: 0 0 0 2px var(--mark); }
 .site-marker[aria-pressed='true'] { z-index: 10000 !important; }
-.site-marker[aria-pressed='true']::before { width: 0.875rem; height: 0.875rem; }
+.site-marker[aria-pressed='true']::before { width: 0.875rem; height: 0.875rem; background: var(--mark); }
 
 .place-label {
   z-index: 0 !important;
@@ -121,7 +115,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--forest);
+  color: var(--ink);
   cursor: pointer;
 }
 
@@ -142,7 +136,7 @@
   border-inline: 0.1875rem solid currentColor;
 }
 
-.rotation-toggle:hover { color: var(--rule); }
+.rotation-toggle:hover { color: var(--focus); }
 
 /* Close up, the land fills the frame. */
 .globe-viewer[data-close] .rotation-toggle {
@@ -156,7 +150,7 @@
   z-index: 1;
   margin: 0;
   padding: 0.1rem 0.5rem;
-  background: rgb(246 245 240 / 0.88);
+  background: rgb(255 255 255 / 0.88);
 }
 
 .status { top: 1.25rem; left: 4rem; right: 5rem; width: fit-content; }
