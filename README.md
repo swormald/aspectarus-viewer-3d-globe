@@ -28,3 +28,7 @@ With Node 24, run `npm ci` and `npm run build`, then serve the repo (for example
 - Roads and place names, fetched when zoomed in: [OpenFreeMap](https://openfreemap.org/),
   © [OpenMapTiles](https://openmaptiles.org/), data from
   [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL).
+
+## License
+
+[GPL-3.0](LICENSE). A repo that copies this code must use the same license. Third-party material keeps its own license, as listed above.
