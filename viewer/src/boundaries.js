@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, Group, LineBasicMaterial, LineDashedMaterial, LineSegments } from 'three';
+import BoundaryWorker from './boundary-worker.js?worker&inline';
 import { buildBoundaryBatches } from './surface-geometry.js';
 
 function geometryFor({ positions, distances }) {
@@ -37,7 +38,7 @@ export function createBoundaryLayers(globe, countryLines, regionsUrl, showStatus
     if (!regionsUrl || !showing || requested) return;
     requested = true;
 
-    const worker = new Worker(new URL('./boundary-worker.js', import.meta.url), { type: 'module' });
+    const worker = new BoundaryWorker();
     const onError = () => {
       worker.terminate();
       showStatus('State and province outlines are unavailable.');

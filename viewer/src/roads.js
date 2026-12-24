@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, LineBasicMaterial, LineSegments } from 'three';
+import RoadWorker from './road-worker.js?worker&inline';
 
 const maxLatitude = 85.051129;
 
@@ -69,7 +70,7 @@ export function createRoadOverlay(globe, setVisible) {
 
     timer = setTimeout(() => {
       if (!worker) {
-        worker = new Worker(new URL('./road-worker.js', import.meta.url), { type: 'module' });
+        worker = new RoadWorker();
         worker.onmessage = ({ data }) => {
           if (viewKey === data.key) render(data);
         };
