@@ -1,6 +1,6 @@
 import Globe from 'globe.gl';
 import { feature, mesh } from 'topojson-client';
-import bundledCountries from 'world-atlas/countries-110m.json';
+import countries from 'world-atlas/countries-110m.json';
 import { createBoundaryLayers } from './boundaries.js';
 import { addLandLayer } from './land.js';
 import { createRoadOverlay } from './roads.js';
@@ -32,7 +32,7 @@ const template = `
     </span>
   </footer>`;
 
-export async function mount(container, { data = [], selected, onSelect }) {
+export function mount(container, { url, data = [], selected, onSelect }) {
   const root = document.createElement('section');
   root.className = 'globe-viewer';
   root.setAttribute('aria-label', 'Interactive globe');
@@ -41,29 +41,16 @@ export async function mount(container, { data = [], selected, onSelect }) {
   for (const link of root.querySelectorAll('a')) Object.assign(link, { target: '_blank', rel: 'noopener noreferrer' });
   container.replaceChildren(root);
   try {
-    const { countries, regionsUrl } = await loadMapLayers(data);
-    return createGlobe(root, { data, selected, onSelect, countries, regionsUrl });
+    // Loaded only when the globe is zoomed in, because the file is large.
+    const regionsUrl = new URL('regions.json', url).href;
+    return createGlobe(root, { data, selected, onSelect, regionsUrl });
   } catch (error) {
     root.remove();
     throw error;
   }
 }
 
-async function loadMapLayers(data) {
-  const layers = data.find(({ format }) => format === 'aspectarus.map-layers.v1');
-  const fileUrl = kind => {
-    const layer = layers?.records.find(record => record.kind === kind);
-    return layer && new URL(layer.file, layers.url).href;
-  };
-  const regionsUrl = fileUrl('regions');
-  const countriesUrl = fileUrl('countries');
-  if (!countriesUrl) return { countries: bundledCountries, regionsUrl };
-  const response = await fetch(countriesUrl);
-  if (!response.ok) throw new Error(`The countries map returned ${response.status}.`);
-  return { countries: await response.json(), regionsUrl };
-}
-
-function createGlobe(root, { data, selected, onSelect, countries, regionsUrl }) {
+function createGlobe(root, { data, selected, onSelect, regionsUrl }) {
   const stage = root.querySelector('.stage');
   const container = root.querySelector('.globe');
   const loader = root.querySelector('.loader');

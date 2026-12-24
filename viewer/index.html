@@ -16,7 +16,8 @@
     import { mount } from './viewer.js';
 
     const site = (id, name, location, lat, lng) => ({ id, name, location, lat, lng });
-    await mount(document.querySelector('#viewer'), {
+    mount(document.querySelector('#viewer'), {
+      url: new URL('viewer.js', document.baseURI).href,
       data: [{
         format: 'aspectarus.geo-sites.v1',
         url: document.baseURI,

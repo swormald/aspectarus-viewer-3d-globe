@@ -35,7 +35,7 @@ export function createBoundaryLayers(globe, countryLines, regionsUrl, showStatus
   return altitude => {
     showing = altitude < 0.9;
     regions.visible = showing && ready;
-    if (!regionsUrl || !showing || requested) return;
+    if (!showing || requested) return;
     requested = true;
 
     const worker = new BoundaryWorker();

@@ -3,16 +3,14 @@
 Shows sites as markers on a rotating, zoomable 3D globe. Clicking a marker selects the site and flies to it. Close up,
 the globe adds region outlines, main roads and place names.
 
-It is an [Aspectarus](https://github.com/swormald/aspectarus) viewer and accepts either or both of:
-
-- `aspectarus.geo-sites.v1`: the sites to mark. Later updates replace the markers.
-- `aspectarus.map-layers.v1`: country and region outlines, read once when the viewer opens. Without them the globe draws
-  its built-in 1:110m countries and no regions.
+It is an [Aspectarus](https://github.com/swormald/aspectarus) viewer and accepts `aspectarus.geo-sites.v1`, the sites to
+mark. Later updates replace the markers.
 
 ## Files
 
 - `viewer/src/`: source
 - `viewer/viewer.js`: the built module, committed; don't edit it by hand
+- `viewer/regions.json`: state and province boundary lines, as arrays of `[lng, lat]` points. Loaded when zoomed in
 - `viewer/style.css`, `viewer/icon.svg`
 - `viewer/index.html`: demo with a few sample sites
 
@@ -23,11 +21,27 @@ With Node 24, run `npm ci` and `npm run build`, then serve the repo (for example
 
 ## Third-party data
 
-- Built-in countries: [Natural Earth](https://www.naturalearthdata.com/) (public domain), packaged by
-  [world-atlas](https://github.com/topojson/world-atlas) (ISC).
+- Countries, and state and province lines: [Natural Earth](https://www.naturalearthdata.com/) (public domain). The state
+  and province lines are simplified from its 1:10 million data.
 - Roads and place names, fetched when zoomed in: [OpenFreeMap](https://openfreemap.org/),
   © [OpenMapTiles](https://openmaptiles.org/), data from
   [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL).
+
+The countries come packaged in [world-atlas](https://github.com/topojson/world-atlas), under the ISC license:
+
+> Copyright 2013-2019 Michael Bostock
+>
+> Permission to use, copy, modify, and/or distribute this software for any purpose
+> with or without fee is hereby granted, provided that the above copyright notice
+> and this permission notice appear in all copies.
+>
+> THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+> REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+> FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+> INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+> OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+> TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+> THIS SOFTWARE.
 
 ## License
 
