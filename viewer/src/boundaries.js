@@ -9,17 +9,17 @@ function geometryFor({ positions, distances }) {
   return geometry;
 }
 
-export function createBoundaryLayers(globe, countryLines, regionsUrl, showStatus) {
+export function createBoundaryLayers(globe, countryLines, colors, regionsUrl, showStatus) {
   const radius = globe.getGlobeRadius();
   const countries = new LineSegments(geometryFor(buildBoundaryBatches(countryLines, radius)[0]), new LineBasicMaterial({
-    color: '#BBE7BA',
+    color: colors.country,
     opacity: 0.96,
     transparent: true,
     depthWrite: false,
   }));
   const regions = new Group();
   const regionMaterial = new LineDashedMaterial({
-    color: '#93C193',
+    color: colors.region,
     dashSize: 0.08,
     gapSize: 0.035,
     opacity: 0.9,

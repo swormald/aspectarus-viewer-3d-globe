@@ -3,13 +3,26 @@
   "schemaVersion": 1,
   "id": "294beb42-c52f-5e26-97d9-7ae4700a1ccb",
   "name": "Globe viewer",
-  "description": "Shows sites as markers on a rotating, zoomable 3D globe.",
-  "viewer": {
-    "module": "viewer/viewer.js",
-    "stylesheet": "viewer/style.css",
-    "icon": "viewer/icon.svg",
-    "accepts": {
-      "aspectarus.geo-sites.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-longevity-research-sites/fd33c601d3bff4291ca54ab7fcae15ce58ea1c65/db/schemas/geo-sites.v1.schema.json"
+  "description": "Shows sites as markers on a rotating, zoomable 3D globe, in a light and a dark style.",
+  "viewers": {
+    "light": {
+      "name": "Light globe",
+      "preview": "viewer/light.jpg",
+      "module": "viewer/viewer.js",
+      "stylesheet": "viewer/light.css",
+      "accepts": {
+        "aspectarus.geo-sites.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-longevity-research-sites/fd33c601d3bff4291ca54ab7fcae15ce58ea1c65/db/schemas/geo-sites.v1.schema.json"
+      }
+    },
+    "dark": {
+      "name": "Dark globe",
+      "preview": "viewer/dark.jpg",
+      "module": "viewer/viewer.js",
+      "stylesheet": "viewer/dark.css",
+      "accepts": {
+        "aspectarus.geo-sites.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-longevity-research-sites/fd33c601d3bff4291ca54ab7fcae15ce58ea1c65/db/schemas/geo-sites.v1.schema.json"
+      }
     }
-  }
+  },
+  "references": "references.json"
 }

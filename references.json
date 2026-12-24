@@ -1,0 +1,4 @@
+[
+  { "id": "light-to-dark", "relation": "similarTo", "from": { "viewer": "self/light" }, "to": { "viewer": "self/dark" } },
+  { "id": "dark-to-light", "relation": "similarTo", "from": { "viewer": "self/dark" }, "to": { "viewer": "self/light" } }
+]

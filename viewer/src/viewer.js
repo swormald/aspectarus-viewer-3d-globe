@@ -4,17 +4,22 @@ import countries from 'world-atlas/countries-110m.json';
 import { createBoundaryLayers } from './boundaries.js';
 import { addLandLayer } from './land.js';
 import { createRoadOverlay } from './roads.js';
+import css from './style.css?inline';
 import { surfaceOverlayAltitude } from './surface-geometry.js';
 
 const initialCamera = { lat: 27, lng: -77, altitude: 1.75 };
 const minimumAltitude = 0.0008;
+const maximumAltitude = 3;
 const closeZoomAltitude = 0.08;
 const maximumWheelDelta = 240;
 const siteFocusAltitude = 0.008;
 const flightDuration = 650;
 const autoRotationSpeed = -0.55;
-const oceanColor = '#F6F5F0';
-const landColor = '#3D523D';
+
+// How far a view is zoomed in: 0 is all the way out and 1 all the way in. Each step looks equally large.
+const zoomRange = Math.log(maximumAltitude / minimumAltitude);
+const zoomOf = altitude => Math.log(maximumAltitude / altitude) / zoomRange;
+const altitudeOf = zoom => maximumAltitude / Math.exp(zoom * zoomRange);
 
 const template = `
   <div class="stage">
@@ -32,7 +37,8 @@ const template = `
     </span>
   </footer>`;
 
-export function mount(container, { url, data = [], selected, onSelect }) {
+export function mount(container, { url, data = [], selected, view, onSelect, onView }) {
+  document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
   const root = document.createElement('section');
   root.className = 'globe-viewer';
   root.setAttribute('aria-label', 'Interactive globe');
@@ -43,14 +49,17 @@ export function mount(container, { url, data = [], selected, onSelect }) {
   try {
     // Loaded only when the globe is zoomed in, because the file is large.
     const regionsUrl = new URL('regions.json', url).href;
-    return createGlobe(root, { data, selected, onSelect, regionsUrl });
+    return createGlobe(root, { data, selected, view, onSelect, onView, regionsUrl });
   } catch (error) {
     root.remove();
     throw error;
   }
 }
 
-function createGlobe(root, { data, selected, onSelect, regionsUrl }) {
+function createGlobe(root, { data, selected, view: startView, onSelect, onView, regionsUrl }) {
+  // The colors come from the viewer's own stylesheet, light.css or dark.css.
+  const styles = getComputedStyle(root);
+  const color = name => styles.getPropertyValue(`--${name}`).trim();
   const stage = root.querySelector('.stage');
   const container = root.querySelector('.globe');
   const loader = root.querySelector('.loader');
@@ -82,10 +91,16 @@ function createGlobe(root, { data, selected, onSelect, regionsUrl }) {
     controls.enableDamping = !rotating;
     rotationToggle.setAttribute('aria-label', rotating ? 'Pause rotation' : 'Play rotation');
     rotationToggle.toggleAttribute('data-playing', rotating);
+    reportView();
   }
 
   function pauseRotation() {
     if (globe.controls().autoRotate) setRotation(false);
+  }
+
+  function reportView() {
+    const { lat, lng, altitude } = globe.pointOfView();
+    onView?.({ zoom: zoomOf(altitude), lat, lng, rotating: globe.controls().autoRotate });
   }
 
   function clearOrbitMomentum() {
@@ -196,11 +211,12 @@ function createGlobe(root, { data, selected, onSelect, regionsUrl }) {
       updateBoundaries(view.altitude);
       updateGlobeDiameter();
       updateRoads(view, globe.camera());
+      reportView();
     });
 
-  addLandLayer(globe, land, landColor);
-  const updateBoundaries = createBoundaryLayers(globe, countryLines, regionsUrl, showStatus);
-  const updateRoads = createRoadOverlay(globe, (visible, visiblePlaces) => {
+  addLandLayer(globe, land, color('land'));
+  const updateBoundaries = createBoundaryLayers(globe, countryLines, { country: color('country-line'), region: color('region-line') }, regionsUrl, showStatus);
+  const updateRoads = createRoadOverlay(globe, color('road'), (visible, visiblePlaces) => {
     roadCredits.hidden = !visible;
     places = visiblePlaces;
     showMarkers();
@@ -208,13 +224,14 @@ function createGlobe(root, { data, selected, onSelect, regionsUrl }) {
   const ocean = globe.globeMaterial();
   ocean.color.setScalar(0);
   ocean.specular.setScalar(0);
-  ocean.emissive.set(oceanColor);
+  ocean.emissive.set(color('ocean'));
   // Keep the ocean mesh below the triangulated land, including at globe scale.
   globe.scene().traverse(object => {
     if (object.material === ocean) object.scale.setScalar(0.9985);
   });
   const controls = globe.controls();
   controls.minDistance = globe.getGlobeRadius() * (1 + minimumAltitude);
+  controls.maxDistance = globe.getGlobeRadius() * (1 + maximumAltitude);
   controls.autoRotateSpeed = autoRotationSpeed;
   controls.addEventListener('start', pauseRotation);
   controls.domElement.addEventListener('wheel', event => {
@@ -231,7 +248,6 @@ function createGlobe(root, { data, selected, onSelect, regionsUrl }) {
     const boundedDelta = Math.max(-maximumWheelDelta, Math.min(maximumWheelDelta, delta));
     const clearance = altitude - surfaceOverlayAltitude;
     const desiredAltitude = surfaceOverlayAltitude + clearance * Math.exp(boundedDelta * 0.0013);
-    const maximumAltitude = controls.maxDistance / globe.getGlobeRadius() - 1;
     const nextAltitude = Math.max(minimumAltitude, Math.min(maximumAltitude, desiredAltitude));
     pauseRotation();
     if (Math.abs(altitude - nextAltitude) < 1e-10) return;
@@ -254,9 +270,10 @@ function createGlobe(root, { data, selected, onSelect, regionsUrl }) {
     requestAnimationFrame(updateGlobeDiameter);
     updateRoads(globe.pointOfView(), camera);
   };
-  globe.pointOfView(initialCamera);
+  globe.pointOfView(startView ? { ...startView, altitude: altitudeOf(startView.zoom) } : initialCamera);
   new ResizeObserver(resize).observe(container);
-  setRotation(!reducedMotion.matches);
+  setRotation(startView ? Boolean(startView.rotating) : !reducedMotion.matches);
+  reportView();
   // Let the renderer paint the land and ocean before revealing the globe and halo.
   requestAnimationFrame(() => requestAnimationFrame(() => {
     stage.dataset.ready = '';
@@ -265,13 +282,18 @@ function createGlobe(root, { data, selected, onSelect, regionsUrl }) {
   }));
 
   return {
-    update({ data, selected }) {
+    update({ data, selected, view }) {
       if (data) {
         sites = readSites(data);
         markers.clear();
         showMarkers();
       }
       if (selected !== undefined) selectSite(selected);
+      if (view) {
+        pauseRotation();
+        clearOrbitMomentum();
+        globe.pointOfView({ lat: view.lat, lng: view.lng, altitude: altitudeOf(view.zoom) });
+      }
     },
   };
 }

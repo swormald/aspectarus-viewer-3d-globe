@@ -31,8 +31,9 @@ function tilesForView({ lat, lng, altitude }, camera) {
   return tiles;
 }
 
-export function createRoadOverlay(globe, setVisible) {
+export function createRoadOverlay(globe, color, setVisible) {
   const layer = new LineSegments(new BufferGeometry(), new LineBasicMaterial({
+    color,
     vertexColors: true,
     transparent: true,
     depthWrite: false,

@@ -1,17 +1,20 @@
 # Globe viewer
 
 Shows sites as markers on a rotating, zoomable 3D globe. Clicking a marker selects the site and flies to it. Close up,
-the globe adds region outlines, main roads and place names.
+the globe adds region outlines, main roads and place names. It has two viewers, `light` and `dark`, that share a module
+and differ in their colors. `references.json` links them, so Aspectarus can swap between them.
 
 It is an [Aspectarus](https://github.com/swormald/aspectarus) viewer and accepts `aspectarus.geo-sites.v1`, the sites to
-mark. Later updates replace the markers.
+mark. Later updates replace the markers. It reports its view as `{ zoom, lat, lng, rotating }`.
 
 ## Files
 
 - `viewer/src/`: source
 - `viewer/viewer.js`: the built module, committed; don't edit it by hand
 - `viewer/regions.json`: state and province boundary lines, as arrays of `[lng, lat]` points. Loaded when zoomed in
-- `viewer/style.css`, `viewer/icon.svg`
+- `viewer/light.css`, `viewer/dark.css`: the colors of each viewer. The layout is in `viewer/src/style.css`
+- `viewer/light.jpg`, `viewer/dark.jpg`: their previews
+- `viewer/icon.svg`
 - `viewer/index.html`: demo with a few sample sites
 
 ## Develop
