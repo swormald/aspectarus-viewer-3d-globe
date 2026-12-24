@@ -9,8 +9,8 @@
     "stylesheet": "viewer/style.css",
     "icon": "viewer/icon.svg",
     "accepts": {
-      "aspectarus.geo-sites.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-longevity-research-sites/0000000000000000000000000000000000000000/db/schemas/geo-sites.v1.schema.json",
-      "aspectarus.map-layers.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-earth/0000000000000000000000000000000000000000/db/schemas/map-layers.v1.schema.json"
+      "aspectarus.geo-sites.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-longevity-research-sites/fd33c601d3bff4291ca54ab7fcae15ce58ea1c65/db/schemas/geo-sites.v1.schema.json",
+      "aspectarus.map-layers.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-earth/e9f79443ad23716dabb0d9eabde1fd8540af2c60/db/schemas/map-layers.v1.schema.json"
     }
   }
 }
