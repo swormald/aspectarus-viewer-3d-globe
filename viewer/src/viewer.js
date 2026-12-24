@@ -1,9 +1,9 @@
 import Globe from 'globe.gl';
 import { feature, mesh } from 'topojson-client';
-import countries from 'world-atlas/countries-110m.json';
+import countries from 'world-atlas/countries-50m.json';
 import { createBoundaryLayers } from './boundaries.js';
 import { addLandLayer } from './land.js';
-import { createRoadOverlay } from './roads.js';
+import { createDetails } from './details.js';
 import css from './style.css?inline';
 import { surfaceOverlayAltitude } from './surface-geometry.js';
 
@@ -209,15 +209,17 @@ function createGlobe(root, { data, selected, view: startView, onSelect, onView, 
       controls.zoomToCursor = view.altitude >= closeZoomAltitude;
       controls.autoRotateSpeed = autoRotationSpeed * Math.min(1, view.altitude / 0.2);
       root.toggleAttribute('data-close', view.altitude < 0.2);
-      updateBoundaries(view.altitude);
+      boundaries.update(view.altitude);
       updateGlobeDiameter();
-      updateRoads(view, globe.camera());
+      updateDetails(view, globe.camera());
       reportView();
     });
 
   addLandLayer(globe, land, color('land'));
-  const updateBoundaries = createBoundaryLayers(globe, outlines, { line: color('line'), grid: color('grid'), region: color('region-line') }, regionsUrl, showStatus);
-  const updateRoads = createRoadOverlay(globe, color('road'), (visible, visiblePlaces) => {
+  const boundaries = createBoundaryLayers(globe, outlines, { line: color('line'), grid: color('grid'), region: color('region-line') }, regionsUrl, showStatus);
+  const detailColors = { land: color('land'), water: color('ocean'), line: color('line'), region: color('region-line'), road: color('road') };
+  const updateDetails = createDetails(globe, detailColors, (visible, visiblePlaces) => {
+    boundaries.showRegions(!visible);
     roadCredits.hidden = !visible;
     places = visiblePlaces;
     showMarkers();
@@ -269,7 +271,7 @@ function createGlobe(root, { data, selected, view: startView, onSelect, onView, 
     camera.updateProjectionMatrix();
     globe.width(width).height(height);
     requestAnimationFrame(updateGlobeDiameter);
-    updateRoads(globe.pointOfView(), camera);
+    updateDetails(globe.pointOfView(), camera);
   };
   globe.pointOfView(startView ? { ...startView, altitude: altitudeOf(startView.zoom) } : initialCamera);
   new ResizeObserver(resize).observe(container);

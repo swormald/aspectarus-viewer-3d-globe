@@ -39,12 +39,14 @@ export function createBoundaryLayers(globe, outlines, colors, regionsUrl, showSt
   globe.scene().add(grid, countries, regions);
   let requested = false;
   let ready = false;
-  let showing = false;
+  let near = false;
+  let wanted = true;
+  const show = () => { regions.visible = near && ready && wanted; };
 
-  return altitude => {
-    showing = altitude < 0.9;
-    regions.visible = showing && ready;
-    if (!showing || requested) return;
+  function update(altitude) {
+    near = altitude < 0.9;
+    show();
+    if (!near || requested) return;
     requested = true;
 
     const worker = new BoundaryWorker();
@@ -58,8 +60,17 @@ export function createBoundaryLayers(globe, outlines, colors, regionsUrl, showSt
       worker.terminate();
       for (const batch of data.batches) regions.add(new LineSegments(geometryFor(batch), regionMaterial));
       ready = true;
-      regions.visible = showing;
+      show();
     };
     worker.postMessage({ url: regionsUrl, radius });
+  }
+
+  return {
+    update,
+    // The detailed tiles bring their own region lines.
+    showRegions(value) {
+      wanted = value;
+      show();
+    },
   };
 }

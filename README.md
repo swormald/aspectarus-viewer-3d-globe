@@ -1,7 +1,7 @@
 # Globe viewer
 
 Shows sites as markers on a rotating, zoomable 3D globe. Clicking a marker selects the site and flies to it. Close up,
-the globe adds region outlines, main roads and place names. It has two viewers, `light` and `dark`, that share a module
+the globe adds detailed coasts and lakes, region outlines, main roads and place names. It has two viewers, `light` and `dark`, that share a module
 and differ in their colors. `references.json` links them, so Aspectarus can swap between them.
 
 It is an [Aspectarus](https://github.com/swormald/aspectarus) viewer and accepts `aspectarus.geo-sites.v1`, the sites to
@@ -11,7 +11,8 @@ mark. Later updates replace the markers. It reports its view as `{ zoom, lat, ln
 
 - `viewer/src/`: source
 - `viewer/viewer.js`: the built module, committed; don't edit it by hand
-- `viewer/regions.json`: state and province boundary lines, as arrays of `[lng, lat]` points. Loaded when zoomed in
+- `viewer/regions.json`: state and province boundary lines, as arrays of `[lng, lat]` points. Loaded when zoomed in, until
+  the map tiles bring their own
 - `viewer/light.css`, `viewer/dark.css`: the colors of each viewer. The layout is in `viewer/src/style.css`
 - `viewer/light.jpg`, `viewer/dark.jpg`: their previews
 - `viewer/icon.svg`
@@ -26,7 +27,7 @@ With Node 24, run `npm ci` and `npm run build`, then serve the repo (for example
 
 - Countries, and state and province lines: [Natural Earth](https://www.naturalearthdata.com/) (public domain). The state
   and province lines are simplified from its 1:10 million data.
-- Roads and place names, fetched when zoomed in: [OpenFreeMap](https://openfreemap.org/),
+- Coasts, lakes, borders, roads and place names, fetched when zoomed in close: [OpenFreeMap](https://openfreemap.org/),
   © [OpenMapTiles](https://openmaptiles.org/), data from
   [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL).
 
