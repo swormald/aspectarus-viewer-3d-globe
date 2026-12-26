@@ -16,12 +16,10 @@ mark. Later updates replace the markers. It reports its view as `{ zoom, lat, ln
 - `viewer/light.css`, `viewer/dark.css`: the colors of each viewer. The layout is in `viewer/src/style.css`
 - `viewer/light.jpg`, `viewer/dark.jpg`: their previews
 - `viewer/icon.svg`
-- `viewer/index.html`: demo with a few sample sites
 
 ## Develop
 
-With Node 24, run `npm ci` and `npm run build`, then serve the repo (for example `python3 -m http.server`) and open
-`/viewer/`. Commit `viewer/viewer.js` together with the source: CI rebuilds it and fails if it differs.
+With Node 24, run `npm ci` and `npm run build`, then open the repo in Aspectarus: [Try it locally](https://github.com/swormald/aspectarus#try-it-locally). Commit `viewer/viewer.js` together with the source: CI rebuilds it and fails if it differs.
 
 ## Third-party data
 
